@@ -6,7 +6,7 @@ A small desktop app for Windows and macOS that makes QR codes offline. It
 works without internet; nothing you type leaves the computer, and the codes
 it makes do not point at any server.
 
-<p align="center"><img src="packaging/qrmint.png" width="96" alt=""></p>
+<p align="center"><img src="docs/screenshot-en.png" alt="qrmint making a Wi-Fi code for a network called Cafe Guest, with the printable Wi-Fi card"></p>
 
 | Kind | What the code does when scanned |
 |---|---|
@@ -32,6 +32,23 @@ For every code you can choose:
 The preview is drawn live as you type, and shows the QR version, the size in
 modules, and the length of the content in bytes. You can copy the exact text
 that goes into the code.
+
+## Arabic interface · العربية
+
+The whole interface is also in Arabic, laid out right to left. Use the
+*English / العربية* switch at the bottom of the sidebar; the app starts in
+Arabic when the system language is Arabic, and remembers your choice. The
+printable Wi-Fi card follows the same choice: an Arabic card has Arabic,
+right-to-left labels, while the network name and password stay left to right,
+exactly as they must be typed.
+
+<p align="center"><img src="docs/screenshot-ar.png" alt="qrmint in Arabic, making a contact card"></p>
+
+## Check for updates
+
+The *Check for updates* button at the bottom of the sidebar asks GitHub for
+the latest release of qrmint and tells you whether a newer version exists,
+with a link to its release page. It never downloads or installs anything.
 
 ## What it does not do
 
@@ -106,8 +123,10 @@ macOS app on a Mac.
 Tests: `python -m unittest discover -s tests`. They check the content of each
 kind of code (including the escaping of Wi-Fi and vCard special characters and
 that an Arabic name goes into the code as UTF-8 bytes), that each error level
-is applied, the contrast check, and the PNG and SVG files. They do not decode
-the finished images with a QR reader.
+is applied, the contrast check, the PNG and SVG files, the Arabic Wi-Fi card,
+that every message has an Arabic text in the page, and the update check (with
+the network call replaced by a stand-in, so the tests never go online). They
+do not decode the finished images with a QR reader.
 
 ## Privacy
 
@@ -115,8 +134,12 @@ This program will not transfer any information to other networked systems
 unless specifically requested by the user or the person installing or
 operating it.
 
-qrmint makes no network connections. What you type stays in memory, and
-files are saved only where you choose. The QR codes are drawn on your
+The only network request qrmint makes is the update check, and only when you
+click *Check for updates*: one request to
+`https://api.github.com/repos/RealAoss/qrmint/releases/latest`. It sends
+nothing but the request itself (and the app's version in the User-Agent
+header); nothing you type is in it. Nothing is sent at start-up. What you
+type stays in memory, and files are saved only where you choose. The QR codes are drawn on your
 computer by [segno](https://github.com/heuer/segno) (BSD licence).
 
 ## Uninstall

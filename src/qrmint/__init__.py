@@ -5,4 +5,4 @@ Text and links, Wi-Fi networks (with a printable card), contact cards
 locations. The codes are drawn on this computer by segno.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

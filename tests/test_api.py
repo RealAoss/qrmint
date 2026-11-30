@@ -1,6 +1,9 @@
 import base64
+import io
 import json
 import os
+import re
+import socket
 import struct
 import sys
 import tempfile
@@ -8,6 +11,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
@@ -281,7 +285,25 @@ class SaveTests(unittest.TestCase):
         self.assertTrue(list(root.iter(SVG + "path")))  # the code itself
         self.assertTrue(c["name"].endswith("-card.svg"))
         open_card = api.wifi_card({"ssid": "Open", "security": "nopass"}, {})
-        self.assertIn("No password", open_card["svg"])
+        self.assertIn("Open network: no password", open_card["svg"])
+
+    def test_wifi_card_in_arabic(self):
+        fields = {"ssid": "Cafe Guest", "password": "coffee-and-cake-7", "security": "WPA"}
+        c = api.wifi_card(fields, {}, "ar")
+        root = ET.fromstring(base64.b64decode(c["data"]))
+        self.assertEqual(root.get("{http://www.w3.org/XML/1998/namespace}lang"), "ar")
+        texts = {"".join(t.itertext()): t for t in root.iter(SVG + "text")}
+        for label in ("اسم الشبكة", "كلمة المرور", "واي فاي"):
+            self.assertEqual(texts[label].get("direction"), "rtl", label)
+        # the network name and the password stay left-to-right
+        self.assertEqual(texts["Cafe Guest"].get("direction"), "ltr")
+        self.assertEqual(texts["coffee-and-cake-7"].get("direction"), "ltr")
+        self.assertNotIn("Password", c["svg"])
+        en = api.wifi_card(fields, {}, "en")["svg"]
+        self.assertIn("Network name", en)
+        self.assertNotIn("كلمة", en)
+        self.assertEqual(api.wifi_card(fields, {}, "xx")["lang"], "en")
+        self.assertIn("شبكة مفتوحة", api.wifi_card({"ssid": "Open", "security": "nopass"}, {}, "ar")["svg"])
 
     def test_no_overwrite_unless_asked(self):
         path = os.path.join(self.dir, "a.svg")
@@ -309,12 +331,138 @@ class SaveTests(unittest.TestCase):
 class DispatchTests(unittest.TestCase):
     def test_errors_never_raise(self):
         a = api.Api()
-        self.assertEqual(a.dispatch("nope", []), {"error": "unknown call 'nope'"})
+        self.assertEqual(a.dispatch("nope", []), {"error": "unknown call 'nope'", "code": "call_unknown"})
         self.assertIn("error", a.dispatch("render", ["text", {"text": ""}, {}]))
         self.assertIn("error", a.dispatch("render", "not a list"))
         self.assertIn("error", a.dispatch("render", [1, 2, 3, 4, 5, 6]))
         self.assertNotIn("save_bytes", a._table)  # the browser page cannot write files by path
         self.assertEqual(a.dispatch("versions", [])["result"]["segno"], segno.__version__)
+
+
+class MessageCodeTests(unittest.TestCase):
+    def test_errors_carry_a_code_and_params(self):
+        out = api.Api().dispatch("payload", ["email", {"to": "nope"}])
+        self.assertEqual(out["code"], "email_bad")
+        self.assertEqual(out["params"], {"value": "nope"})
+        self.assertIn("email address", out["error"])
+        out = api.Api().dispatch("render", ["geo", {"lat": "95", "lon": "0"}, {}])
+        self.assertEqual((out["code"], out["params"]), ("coord_range", {"what": "latitude", "limit": "90"}))
+        out = api.Api().dispatch("render", ["text", {"text": "x" * 3000}, {"error": "H"}])
+        self.assertEqual((out["code"], out["params"]["level"], out["params"]["bytes"]), ("too_long", "H", 3000))
+
+    def test_warnings_have_codes_in_the_same_order(self):
+        r = api.render("tel", {"number": "2000 0000"}, {"border": 1, "dark": "#666666"})
+        self.assertEqual([w["code"] for w in r["warning_codes"]], ["tel_no_country", "contrast_low", "quiet_tiny"])
+        self.assertEqual(len(r["warnings"]), len(r["warning_codes"]))
+        self.assertEqual(api.contrast("#000", "#fff")["code"], "contrast_ok")
+
+    def test_every_code_has_an_arabic_text_in_the_page(self):
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "src", "qrmint", "api.py"), encoding="utf-8") as fh:
+            source = fh.read()
+        with open(os.path.join(here, "src", "qrmint", "ui", "index.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        block = page[page.index("const AR_MSG"):page.index("const AR_WORDS")]
+        arabic = set(re.findall(r"^\s*(\w+):", block, re.M)) | set(re.findall(r",\s*(\w+):", block))
+        codes = set(re.findall(r'UserError\([^()]*?(?:\([^()]*\)[^()]*?)*,\s*"(\w+)"', source, re.S))
+        codes |= set(re.findall(r'_warn\("(\w+)"', source))
+        codes |= {"contrast_bad", "contrast_inverted", "contrast_low", "contrast_ok"}
+        self.assertGreater(len(codes), 30)
+        self.assertEqual(sorted(codes - arabic), [])
+
+
+class UpdateTests(unittest.TestCase):
+    def check_with(self, reply=None, error=None):
+        def fake(timeout=10):
+            if error is not None:
+                raise error
+            return reply if isinstance(reply, bytes) else json.dumps(reply).encode()
+        with mock.patch.object(api, "_fetch_latest", fake), mock.patch.object(api, "__version__", "0.2.0"):
+            return api.check_update()
+
+    def test_versions_compare_as_numbers(self):
+        self.assertEqual(api.parse_version("v0.10.0"), (0, 10, 0))
+        self.assertGreater(api.parse_version("0.10.0"), api.parse_version("0.9.9"))
+        self.assertEqual(api.parse_version("1.2"), (1, 2, 0))
+        self.assertEqual(api.parse_version("v1.2.3-beta.1"), (1, 2, 3))
+        for bad in ("", "latest", "v", "1..2", None):
+            with self.assertRaises(ValueError):
+                api.parse_version(bad)
+
+    def test_newer(self):
+        url = "https://github.com/RealAoss/qrmint/releases/tag/v0.10.0"
+        r = self.check_with({"tag_name": "v0.10.0", "html_url": url})
+        self.assertEqual(r, {"current": "0.2.0", "latest": "0.10.0", "newer": True, "url": url})
+
+    def test_same_and_older(self):
+        self.assertFalse(self.check_with({"tag_name": "v0.2.0"})["newer"])
+        self.assertFalse(self.check_with({"tag_name": "0.1.9"})["newer"])
+
+    def test_foreign_release_url_is_not_passed_on(self):
+        r = self.check_with({"tag_name": "v9.0.0", "html_url": "https://evil.example/qrmint"})
+        self.assertEqual(r["url"], "https://github.com/RealAoss/qrmint/releases/latest")
+
+    def test_bad_replies(self):
+        for reply in (b"not json", b"\xff\xfe", {"name": "no tag"}, {"tag_name": "nightly"}, [1, 2], {"tag_name": None}):
+            with self.assertRaises(api.UserError, msg=reply) as cm:
+                self.check_with(reply)
+            self.assertEqual(cm.exception.code, "update_bad_reply")
+
+    def test_network_failures(self):
+        cases = [
+            (urllib.error.URLError("no route"), "update_offline"),
+            (socket.timeout("timed out"), "update_offline"),
+            (TimeoutError(), "update_offline"),
+            (ConnectionResetError(), "update_offline"),
+            (urllib.error.HTTPError(api.LATEST_API, 403, "rate limited", {}, io.BytesIO()), "update_rate_limited"),
+            (urllib.error.HTTPError(api.LATEST_API, 404, "not found", {}, io.BytesIO()), "update_no_release"),
+            (urllib.error.HTTPError(api.LATEST_API, 502, "bad gateway", {}, io.BytesIO()), "update_http"),
+        ]
+        for exc, code in cases:
+            with self.assertRaises(api.UserError, msg=code) as cm:
+                self.check_with(error=exc)
+            self.assertEqual(cm.exception.code, code)
+        # through dispatch it never raises
+        with mock.patch.object(api, "_fetch_latest", side_effect=urllib.error.URLError("x")):
+            self.assertEqual(api.Api().dispatch("check_update", [])["code"], "update_offline")
+
+    def test_request_is_get_with_user_agent_and_timeout(self):
+        seen = {}
+
+        class Reply(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake_urlopen(req, timeout):
+            seen.update(url=req.full_url, method=req.get_method(), agent=req.get_header("User-agent"), timeout=timeout)
+            return Reply(b'{"tag_name": "v0.2.0"}')
+        with mock.patch.object(api.urllib.request, "urlopen", fake_urlopen):
+            api.check_update()
+        self.assertEqual(seen, {"url": "https://api.github.com/repos/RealAoss/qrmint/releases/latest",
+                                "method": "GET", "agent": f"qrmint/{api.__version__}", "timeout": 10})
+
+    def test_open_release_only_for_this_repo(self):
+        with mock.patch.object(api.webbrowser, "open") as opened:
+            for bad in ("https://evil.example/", "http://github.com/RealAoss/qrmint/releases/latest",
+                        "https://github.com/someone/qrmint/releases/latest", "javascript:alert(1)",
+                        "https://github.com/RealAoss/qrmint/releases/tag/v1?x=https://evil.example",
+                        "https://github.com.evil.example/RealAoss/qrmint/releases", "file:///C:/x", None, 42):
+                with self.assertRaises(api.UserError, msg=bad) as cm:
+                    api.open_release(bad)
+                self.assertEqual(cm.exception.code, "url_refused")
+            opened.assert_not_called()
+            good = "https://github.com/RealAoss/qrmint/releases/tag/v0.3.0"
+            self.assertEqual(api.open_release(good), {"opened": good})
+            opened.assert_called_once_with(good)
+
+    def test_nothing_is_fetched_without_a_click(self):
+        with mock.patch.object(api.urllib.request, "urlopen", side_effect=AssertionError("network")):
+            api.render("text", {"text": "x"}, {})
+            api.wifi_card({"ssid": "a", "password": "12345678"}, {}, "ar")
+            api.versions()
 
 
 class ServerTests(unittest.TestCase):

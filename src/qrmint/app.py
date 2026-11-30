@@ -5,6 +5,9 @@ not available (or with ``--browser``), a small HTTP server on 127.0.0.1
 serves the same page and the default browser opens it. That server accepts
 calls only with a random per-run token and only for its own host name, so
 other web pages cannot use it.
+
+Nothing goes over the network unless the user clicks "Check for updates"
+(see ``api.check_update``).
 """
 
 from __future__ import annotations
@@ -61,7 +64,7 @@ class Bridge:
         try:
             return {"result": save_bytes(path, data_b64, overwrite=True)["path"]}
         except UserError as exc:
-            return {"error": str(exc)}
+            return {"error": str(exc), "code": exc.code, "params": exc.params}
 
 
 def run_window() -> bool:

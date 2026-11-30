@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,25 +14,30 @@
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); display: flex;
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex; text-align: start;
          font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Tahoma, "Geeza Pro", "Noto Sans Arabic", sans-serif; }
-  nav { width: 210px; flex: none; background: var(--side); border-right: 1px solid var(--line);
+  html[lang=ar] body { font-size: 15.5px; }
+  nav { width: 210px; flex: none; background: var(--side); border-inline-end: 1px solid var(--line);
         padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
   nav .brand { font-size: 22px; font-weight: 700; padding: 0 10px 14px; letter-spacing: -.01em; }
   nav .brand span { color: var(--accent); }
-  nav button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 9px; display: flex; flex-direction: column; }
-  nav button:hover { background: var(--card); }
-  nav button.on { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); }
-  nav button b { font-weight: 600; font-size: 14px; }
-  nav button small { color: var(--muted); font-size: 12px; }
-  nav .foot { margin-top: auto; padding: 12px 10px 0; color: var(--muted); font-size: 12px; }
+  nav button.tab { all: unset; cursor: pointer; padding: 9px 12px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+  nav button.tab:hover { background: var(--card); }
+  nav button.tab:focus-visible { outline: 2px solid var(--accent); }
+  nav button.tab.on { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); }
+  [dir=rtl] nav button.tab.on { box-shadow: inset -3px 0 0 var(--accent); }
+  nav .foot { margin-top: auto; padding: 12px 10px 0; color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; align-self: flex-start; }
+  .lang button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--ink); padding: 4px 10px; cursor: pointer; }
+  .lang button.on { background: var(--accent); color: var(--accent-ink); }
+  #upd { align-self: flex-start; font-size: 12.5px; padding: 4px 10px; }
+  #upd-msg a { color: var(--accent); }
   main { flex: 1; overflow-y: auto; padding: 24px 28px 48px; }
   .work { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 360px); gap: 18px; align-items: start; max-width: 1060px; }
   section { display: none; }
   section.on { display: block; }
   h1 { font-size: 24px; margin: 0 0 2px; }
   .sub { color: var(--muted); margin: 0 0 18px; }
-  .sub .ar { display: block; margin-top: 2px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
   .card h2 { font-size: 15px; margin: 0 0 10px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
@@ -52,7 +57,7 @@
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .btn:disabled { opacity: .5; cursor: default; }
   .box { white-space: pre-wrap; word-break: break-all; padding: 9px 11px; border-radius: 10px; background: var(--bg);
-         border: 1px solid var(--line); min-height: 40px; max-height: 160px; overflow-y: auto; }
+         border: 1px solid var(--line); min-height: 40px; max-height: 160px; overflow-y: auto; text-align: left; }
   .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
   .ok { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); } .muted { color: var(--muted); }
   .err { color: var(--bad); margin-top: 10px; }
@@ -61,28 +66,43 @@
   #qr.dim svg { opacity: .25; }
   .meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .meta b { color: var(--ink); font-weight: 600; }
-  ul.notes { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+  ul.notes { margin: 8px 0 0; padding-inline-start: 18px; font-size: 13px; }
   ul.notes li { color: var(--warn); }
-  .verdict { font-weight: 600; }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; border: 1px solid var(--line); }
   #card-preview img { width: 100%; max-width: 260px; display: block; margin: 10px auto 0; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
   .sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   @media (max-width: 960px) { .work { grid-template-columns: 1fr; } aside { max-width: 560px; } }
-  @media (max-width: 720px) { body { flex-direction: column; } nav { width: auto; flex-direction: row; overflow-x: auto; }
-    nav .brand, nav .foot { display: none; } nav button { flex: none; } main { padding: 16px 14px; } }
+  @media (max-width: 720px) {
+    body { flex-direction: column; }
+    nav { width: auto; flex-direction: row; overflow-x: auto; align-items: center; padding: 8px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+    nav .brand, nav .foot .note, #ver { display: none; }
+    nav button.tab { flex: none; }
+    nav button.tab.on, [dir=rtl] nav button.tab.on { box-shadow: inset 0 -3px 0 var(--accent); }
+    nav .foot { margin: 0; margin-inline-start: auto; padding: 0 6px; flex-direction: row; align-items: center; flex: none; }
+    #upd-msg { max-width: 220px; }
+    main { padding: 16px 14px; }
+  }
 </style>
 </head>
 <body>
 <nav id="nav">
-  <div class="brand">qr<span>mint</span></div>
-  <button data-tab="text" class="on"><b>Text or link</b><small>نص أو رابط</small></button>
-  <button data-tab="wifi"><b>Wi-Fi network</b><small>شبكة واي فاي</small></button>
-  <button data-tab="vcard"><b>Contact card</b><small>بطاقة اتصال</small></button>
-  <button data-tab="email"><b>Email</b><small>بريد إلكتروني</small></button>
-  <button data-tab="sms"><b>SMS</b><small>رسالة نصية</small></button>
-  <button data-tab="tel"><b>Phone call</b><small>اتصال هاتفي</small></button>
-  <button data-tab="geo"><b>Location</b><small>موقع على الخريطة</small></button>
-  <div class="foot">Works offline. Nothing you type leaves this computer, and the codes do not go through any server.<br><span id="ver"></span></div>
+  <div class="brand" dir="ltr">qr<span>mint</span></div>
+  <button class="tab on" data-tab="text" data-i18n="nav.text">Text or link</button>
+  <button class="tab" data-tab="wifi" data-i18n="nav.wifi">Wi-Fi network</button>
+  <button class="tab" data-tab="vcard" data-i18n="nav.vcard">Contact card</button>
+  <button class="tab" data-tab="email" data-i18n="nav.email">Email</button>
+  <button class="tab" data-tab="sms" data-i18n="nav.sms">SMS</button>
+  <button class="tab" data-tab="tel" data-i18n="nav.tel">Phone call</button>
+  <button class="tab" data-tab="geo" data-i18n="nav.geo">Location</button>
+  <div class="foot">
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="en" lang="en">English</button><button data-lang="ar" lang="ar">العربية</button>
+    </div>
+    <button class="btn" id="upd" data-i18n="upd.button">Check for updates</button>
+    <div id="upd-msg" aria-live="polite"></div>
+    <div class="note" data-i18n="foot.note">Works offline. Nothing you type leaves this computer, and the codes do not go through any server.</div>
+    <div id="ver" dir="ltr"></div>
+  </div>
 </nav>
 
 <main>
@@ -90,41 +110,41 @@
   <div>
   <!-- TEXT -->
   <section id="text" class="on">
-    <h1>Text or link</h1>
-    <p class="sub">Any text, or a web address that opens when scanned.<span dir="rtl" class="ar">أي نص أو رابط يفتح عند المسح.</span></p>
+    <h1 data-i18n="nav.text">Text or link</h1>
+    <p class="sub" data-i18n="text.sub">Any text, or a web address that opens when scanned.</p>
     <div class="card">
-      <label for="t-text">Text or link</label>
+      <label for="t-text" data-i18n="text.label">Text or link</label>
       <textarea id="t-text" data-k="text" dir="auto">https://example.com</textarea>
-      <p class="hint">Links should start with https://. Long text makes a dense code that is harder to scan.</p>
+      <p class="hint" data-i18n="text.hint">Links should start with https://. Long text makes a dense code that is harder to scan.</p>
     </div>
   </section>
 
   <!-- WIFI -->
   <section id="wifi">
-    <h1>Wi-Fi network</h1>
-    <p class="sub">Guests point their camera at the code and join without typing the password.<span dir="rtl" class="ar">الضيوف يمسحون الرمز ويتصلون بدون كتابة كلمة السر.</span></p>
+    <h1 data-i18n="nav.wifi">Wi-Fi network</h1>
+    <p class="sub" data-i18n="wifi.sub">Guests point their camera at the code and join without typing the password.</p>
     <div class="card">
-      <label for="w-ssid">Network name (SSID)</label>
-      <input id="w-ssid" data-k="ssid" dir="auto" value="Home-Network">
+      <label for="w-ssid" data-i18n="wifi.ssid">Network name (SSID)</label>
+      <input id="w-ssid" data-k="ssid" dir="auto" value="Cafe Guest">
       <div class="row">
-        <div><label for="w-pass">Password</label><input id="w-pass" data-k="password" dir="auto" value="correct-horse-42" autocomplete="off" spellcheck="false"></div>
-        <div class="narrow" style="min-width:150px"><label for="w-sec">Security</label>
+        <div><label for="w-pass" data-i18n="wifi.pass">Password</label><input id="w-pass" data-k="password" dir="ltr" value="coffee-and-cake-7" autocomplete="off" spellcheck="false"></div>
+        <div class="narrow" style="min-width:150px"><label for="w-sec" data-i18n="wifi.sec">Security</label>
           <select id="w-sec" data-k="security">
             <option value="WPA">WPA / WPA2 / WPA3</option>
-            <option value="WEP">WEP (old)</option>
-            <option value="nopass">None (open)</option>
+            <option value="WEP" data-i18n="wifi.wep">WEP (old)</option>
+            <option value="nopass" data-i18n="wifi.none">None (open)</option>
           </select></div>
       </div>
-      <label class="check"><input type="checkbox" id="w-hidden" data-k="hidden"> Hidden network (it does not broadcast its name)</label>
-      <p class="hint">The password is stored in the code as plain text: anyone who scans or photographs it can read it.</p>
+      <label class="check"><input type="checkbox" id="w-hidden" data-k="hidden"> <span data-i18n="wifi.hidden">Hidden network (it does not broadcast its name)</span></label>
+      <p class="hint" data-i18n="wifi.hint">The password is stored in the code as plain text: anyone who scans or photographs it can read it.</p>
     </div>
     <div class="card">
-      <h2>Printable Wi-Fi card · بطاقة للطباعة</h2>
-      <div class="muted" style="font-size:13px">10 × 14 cm: the network name, the password in large text, and the code.</div>
+      <h2 data-i18n="card.h2">Printable Wi-Fi card</h2>
+      <div class="muted" style="font-size:13px" data-i18n="card.desc">10 × 14 cm: the network name, the password in large text, and the code. The card is in the language of the app.</div>
       <div id="card-preview"></div>
       <div class="row" style="margin-top:12px">
-        <div class="narrow"><button class="btn primary" id="card-svg">Save card as SVG</button></div>
-        <div class="narrow"><button class="btn" id="card-png">Save card as PNG</button></div>
+        <div class="narrow"><button class="btn primary" id="card-svg" data-i18n="card.svg">Save card as SVG</button></div>
+        <div class="narrow"><button class="btn" id="card-png" data-i18n="card.png">Save card as PNG</button></div>
       </div>
       <div id="card-msg" class="hint"></div>
     </div>
@@ -132,87 +152,87 @@
 
   <!-- VCARD -->
   <section id="vcard">
-    <h1>Contact card</h1>
-    <p class="sub">A vCard 3.0 contact that phones offer to save. Arabic names work.<span dir="rtl" class="ar">جهة اتصال يحفظها الهاتف مباشرة، والأسماء العربية مدعومة.</span></p>
+    <h1 data-i18n="nav.vcard">Contact card</h1>
+    <p class="sub" data-i18n="vcard.sub">A vCard 3.0 contact that phones offer to save. Arabic names work.</p>
     <div class="card">
       <div class="row">
-        <div><label for="v-given">First name · الاسم</label><input id="v-given" data-k="given" dir="auto" value="محمد"></div>
-        <div><label for="v-family">Family name · العائلة</label><input id="v-family" data-k="family" dir="auto" value="الخطيب"></div>
+        <div><label for="v-given" data-i18n="vcard.given">First name</label><input id="v-given" data-k="given" dir="auto" value="مريم"></div>
+        <div><label for="v-family" data-i18n="vcard.family">Family name</label><input id="v-family" data-k="family" dir="auto" value="المثال"></div>
       </div>
       <div class="row">
-        <div><label for="v-org">Organisation</label><input id="v-org" data-k="org" dir="auto" value="Example Co."></div>
-        <div><label for="v-title">Job title</label><input id="v-title" data-k="title" dir="auto"></div>
+        <div><label for="v-org" data-i18n="vcard.org">Organisation</label><input id="v-org" data-k="org" dir="auto" value="Example Co."></div>
+        <div><label for="v-title" data-i18n="vcard.title">Job title</label><input id="v-title" data-k="title" dir="auto"></div>
       </div>
       <div class="row">
-        <div><label for="v-phones">Phone numbers, one per line</label><textarea id="v-phones" data-k="phones" dir="ltr" style="min-height:64px">+965 2000 0000</textarea></div>
-        <div><label for="v-emails">Emails, one per line</label><textarea id="v-emails" data-k="emails" dir="ltr" style="min-height:64px">info@example.com</textarea></div>
+        <div><label for="v-phones" data-i18n="vcard.phones">Phone numbers, one per line</label><textarea id="v-phones" data-k="phones" dir="ltr" style="min-height:64px">+1 202 555 0100</textarea></div>
+        <div><label for="v-emails" data-i18n="vcard.emails">Emails, one per line</label><textarea id="v-emails" data-k="emails" dir="ltr" style="min-height:64px">maryam@example.com</textarea></div>
       </div>
-      <label for="v-url">Website</label><input id="v-url" data-k="url" dir="ltr" placeholder="https://">
-      <label for="v-street">Address</label><input id="v-street" data-k="street" dir="auto" placeholder="Street">
+      <label for="v-url" data-i18n="vcard.url">Website</label><input id="v-url" data-k="url" dir="ltr" placeholder="https://">
+      <label for="v-street" data-i18n="vcard.address">Address</label><input id="v-street" data-k="street" dir="auto" data-i18n-ph="ph.street" placeholder="Street">
       <div class="row">
-        <div><input data-k="city" dir="auto" placeholder="City" aria-label="City" style="margin-top:6px"></div>
-        <div><input data-k="region" dir="auto" placeholder="Region" aria-label="Region" style="margin-top:6px"></div>
-        <div><input data-k="postcode" dir="auto" placeholder="Postcode" aria-label="Postcode" style="margin-top:6px"></div>
-        <div><input data-k="country" dir="auto" placeholder="Country" aria-label="Country" style="margin-top:6px"></div>
+        <div><input data-k="city" dir="auto" data-i18n-ph="ph.city" placeholder="City" aria-label="City" style="margin-top:6px"></div>
+        <div><input data-k="region" dir="auto" data-i18n-ph="ph.region" placeholder="Region" aria-label="Region" style="margin-top:6px"></div>
+        <div><input data-k="postcode" dir="auto" data-i18n-ph="ph.postcode" placeholder="Postcode" aria-label="Postcode" style="margin-top:6px"></div>
+        <div><input data-k="country" dir="auto" data-i18n-ph="ph.country" placeholder="Country" aria-label="Country" style="margin-top:6px"></div>
       </div>
     </div>
   </section>
 
   <!-- EMAIL -->
   <section id="email">
-    <h1>Email</h1>
-    <p class="sub">Opens a new email with the address, subject and text filled in.<span dir="rtl" class="ar">يفتح رسالة بريد جاهزة للإرسال.</span></p>
+    <h1 data-i18n="nav.email">Email</h1>
+    <p class="sub" data-i18n="email.sub">Opens a new email with the address, subject and text filled in.</p>
     <div class="card">
-      <label for="e-to">To</label><input id="e-to" data-k="to" dir="ltr" value="hello@example.com">
-      <label for="e-subject">Subject</label><input id="e-subject" data-k="subject" dir="auto" value="Hello">
-      <label for="e-body">Message</label><textarea id="e-body" data-k="body" dir="auto"></textarea>
+      <label for="e-to" data-i18n="email.to">To</label><input id="e-to" data-k="to" dir="ltr" value="hello@example.com">
+      <label for="e-subject" data-i18n="email.subject">Subject</label><input id="e-subject" data-k="subject" dir="auto" value="Hello">
+      <label for="e-body" data-i18n="email.body">Message</label><textarea id="e-body" data-k="body" dir="auto"></textarea>
     </div>
   </section>
 
   <!-- SMS -->
   <section id="sms">
-    <h1>SMS</h1>
-    <p class="sub">Opens a text message to a number, with the message typed in.<span dir="rtl" class="ar">يفتح رسالة نصية جاهزة.</span></p>
+    <h1 data-i18n="nav.sms">SMS</h1>
+    <p class="sub" data-i18n="sms.sub">Opens a text message to a number, with the message typed in.</p>
     <div class="card">
-      <label for="s-num">Phone number</label><input id="s-num" data-k="number" dir="ltr" value="+965 2000 0000">
-      <label for="s-msg">Message</label><textarea id="s-msg" data-k="message" dir="auto">مرحبا</textarea>
+      <label for="s-num" data-i18n="num">Phone number</label><input id="s-num" data-k="number" dir="ltr" value="+1 202 555 0100">
+      <label for="s-msg" data-i18n="email.body">Message</label><textarea id="s-msg" data-k="message" dir="auto">مرحبا</textarea>
     </div>
   </section>
 
   <!-- TEL -->
   <section id="tel">
-    <h1>Phone call</h1>
-    <p class="sub">Offers to call a number. Include the country code.<span dir="rtl" class="ar">يعرض الاتصال برقم. أضف رمز الدولة.</span></p>
+    <h1 data-i18n="nav.tel">Phone call</h1>
+    <p class="sub" data-i18n="tel.sub">Offers to call a number. Include the country code.</p>
     <div class="card">
-      <label for="p-num">Phone number</label><input id="p-num" data-k="number" dir="ltr" value="+965 2000 0000">
+      <label for="p-num" data-i18n="num">Phone number</label><input id="p-num" data-k="number" dir="ltr" value="+1 202 555 0100">
     </div>
   </section>
 
   <!-- GEO -->
   <section id="geo">
-    <h1>Location</h1>
-    <p class="sub">A point on the map (geo: link). Most Android phones open it in a map app; iPhones often show it only as text.<span dir="rtl" class="ar">نقطة على الخريطة.</span></p>
+    <h1 data-i18n="nav.geo">Location</h1>
+    <p class="sub" data-i18n="geo.sub">A point on the map (geo: link). Most Android phones open it in a map app; iPhones often show it only as text.</p>
     <div class="card">
       <div class="row">
-        <div><label for="g-lat">Latitude</label><input id="g-lat" data-k="lat" dir="ltr" value="29.3759"></div>
-        <div><label for="g-lon">Longitude</label><input id="g-lon" data-k="lon" dir="ltr" value="47.9774"></div>
+        <div><label for="g-lat" data-i18n="geo.lat">Latitude</label><input id="g-lat" data-k="lat" dir="ltr" value="29.3759"></div>
+        <div><label for="g-lon" data-i18n="geo.lon">Longitude</label><input id="g-lon" data-k="lon" dir="ltr" value="47.9774"></div>
       </div>
-      <p class="hint">Decimal degrees, e.g. 29.3759 and 47.9774. South and west are negative.</p>
+      <p class="hint" data-i18n="geo.hint">Decimal degrees, e.g. 29.3759 and 47.9774. South and west are negative.</p>
     </div>
   </section>
 
   <div class="card">
-    <h2>Options · الخيارات</h2>
+    <h2 data-i18n="opt.h2">Options</h2>
     <div class="row">
-      <div><label for="o-error">Error correction</label>
-        <select id="o-error"><option value="L">L · low</option><option value="M" selected>M · medium (default)</option><option value="Q">Q · quartile</option><option value="H">H · high</option></select></div>
-      <div class="narrow" style="min-width:120px"><label for="o-border">Quiet zone (modules)</label><input id="o-border" type="number" min="0" max="20" value="4"></div>
+      <div><label for="o-error" data-i18n="opt.error">Error correction</label>
+        <select id="o-error"><option value="L" data-i18n="opt.L">L · low</option><option value="M" selected data-i18n="opt.M">M · medium (default)</option><option value="Q" data-i18n="opt.Q">Q · quartile</option><option value="H" data-i18n="opt.H">H · high</option></select></div>
+      <div class="narrow" style="min-width:120px"><label for="o-border" data-i18n="opt.border">Quiet zone (modules)</label><input id="o-border" type="number" min="0" max="20" value="4" dir="ltr"></div>
     </div>
     <p class="hint" id="o-meaning"></p>
     <div class="row">
-      <div class="narrow"><label for="o-dark">Dark</label><input id="o-dark" type="color" value="#000000" style="width:64px"></div>
-      <div class="narrow"><label for="o-light">Light</label><input id="o-light" type="color" value="#ffffff" style="width:64px"></div>
-      <div class="narrow"><button class="btn" id="o-reset">Black on white</button></div>
+      <div class="narrow"><label for="o-dark" data-i18n="opt.dark">Dark</label><input id="o-dark" type="color" value="#000000" style="width:64px"></div>
+      <div class="narrow"><label for="o-light" data-i18n="opt.light">Light</label><input id="o-light" type="color" value="#ffffff" style="width:64px"></div>
+      <div class="narrow"><button class="btn" id="o-reset" data-i18n="opt.reset">Black on white</button></div>
     </div>
     <div id="o-contrast" class="hint"></div>
   </div>
@@ -226,21 +246,21 @@
       <ul class="notes" id="notes"></ul>
       <div id="err" class="err"></div>
       <hr class="sep">
-      <label>What the code contains</label>
-      <div class="box mono" id="payload" dir="auto"></div>
-      <div style="margin-top:8px"><button class="btn" id="copy">Copy text</button></div>
+      <label data-i18n="contains">What the code contains</label>
+      <div class="box mono" id="payload" dir="ltr"></div>
+      <div style="margin-top:8px"><button class="btn" id="copy" data-i18n="copy">Copy text</button></div>
       <hr class="sep">
       <div class="row">
-        <div><label for="png-size">PNG width</label>
-          <select id="png-size"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div>
-        <div class="narrow"><button class="btn primary" id="save-png">Save PNG</button></div>
+        <div><label for="png-size" data-i18n="png.width">PNG width</label>
+          <select id="png-size" dir="ltr"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div>
+        <div class="narrow"><button class="btn primary" id="save-png" data-i18n="save.png">Save PNG</button></div>
       </div>
       <div class="row">
-        <div><label for="svg-mm">SVG printed width (mm)</label><input id="svg-mm" type="number" min="10" max="500" value="40"></div>
-        <div class="narrow"><button class="btn" id="save-svg">Save SVG</button></div>
+        <div><label for="svg-mm" data-i18n="svg.mm">SVG printed width (mm)</label><input id="svg-mm" type="number" min="10" max="500" value="40" dir="ltr"></div>
+        <div class="narrow"><button class="btn" id="save-svg" data-i18n="save.svg">Save SVG</button></div>
       </div>
       <div id="saved" class="hint"></div>
-      <p class="hint" id="browser-note" hidden>In the browser, saved files go to your Downloads folder.</p>
+      <p class="hint" id="browser-note" hidden data-i18n="browser.note">In the browser, saved files go to your Downloads folder.</p>
     </div>
   </aside>
  </div>
@@ -252,24 +272,228 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const debounce = (fn, ms = 150) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const inWindow = () => !!(window.pywebview && window.pywebview.api);
+const bdi = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
 
+// -- language --------------------------------------------------------------
+// Strings are trusted HTML written here; values put into them are escaped by fmt().
+const I18N = {
+  en: {
+    "nav.text": "Text or link", "nav.wifi": "Wi-Fi network", "nav.vcard": "Contact card", "nav.email": "Email",
+    "nav.sms": "SMS", "nav.tel": "Phone call", "nav.geo": "Location",
+    "foot.note": "Works offline. Nothing you type leaves this computer, and the codes do not go through any server.",
+    "upd.button": "Check for updates", "upd.checking": "Checking…",
+    "upd.same": "You have the latest version ({v}).", "upd.newer": "Version {v} is available.",
+    "upd.open": "Open the release page",
+    "text.sub": "Any text, or a web address that opens when scanned.", "text.label": "Text or link",
+    "text.hint": "Links should start with https://. Long text makes a dense code that is harder to scan.",
+    "wifi.sub": "Guests point their camera at the code and join without typing the password.",
+    "wifi.ssid": "Network name (SSID)", "wifi.pass": "Password", "wifi.sec": "Security",
+    "wifi.wep": "WEP (old)", "wifi.none": "None (open)", "wifi.hidden": "Hidden network (it does not broadcast its name)",
+    "wifi.hint": "The password is stored in the code as plain text: anyone who scans or photographs it can read it.",
+    "card.h2": "Printable Wi-Fi card",
+    "card.desc": "10 × 14 cm: the network name, the password in large text, and the code. The card is in the language of the app.",
+    "card.svg": "Save card as SVG", "card.png": "Save card as PNG", "card.alt": "Wi-Fi card preview",
+    "card.saved": "Saved (1181 × 1654 px, 300 dpi) → {path}", "card.fail": "the card could not be drawn",
+    "vcard.sub": "A vCard 3.0 contact that phones offer to save. Arabic names work.",
+    "vcard.given": "First name", "vcard.family": "Family name", "vcard.org": "Organisation", "vcard.title": "Job title",
+    "vcard.phones": "Phone numbers, one per line", "vcard.emails": "Emails, one per line", "vcard.url": "Website",
+    "vcard.address": "Address", "ph.street": "Street", "ph.city": "City", "ph.region": "Region",
+    "ph.postcode": "Postcode", "ph.country": "Country",
+    "email.sub": "Opens a new email with the address, subject and text filled in.",
+    "email.to": "To", "email.subject": "Subject", "email.body": "Message", "num": "Phone number",
+    "sms.sub": "Opens a text message to a number, with the message typed in.",
+    "tel.sub": "Offers to call a number. Include the country code.",
+    "geo.sub": "A point on the map (geo: link). Most Android phones open it in a map app; iPhones often show it only as text.",
+    "geo.lat": "Latitude", "geo.lon": "Longitude",
+    "geo.hint": "Decimal degrees, e.g. 29.3759 and 47.9774. South and west are negative.",
+    "opt.h2": "Options", "opt.error": "Error correction", "opt.L": "L · low", "opt.M": "M · medium (default)",
+    "opt.Q": "Q · quartile", "opt.H": "H · high", "opt.border": "Quiet zone (modules)",
+    "opt.dark": "Dark", "opt.light": "Light", "opt.reset": "Black on white",
+    "lvl.L": "about 7% of the code can be damaged or covered and it still scans",
+    "lvl.M": "about 15% of the code can be damaged or covered and it still scans",
+    "lvl.Q": "about 25% of the code can be damaged or covered and it still scans",
+    "lvl.H": "about 30% of the code can be damaged or covered and it still scans",
+    "lvl.line": "{level}: {text}. Higher levels make a bigger, denser code.",
+    "contains": "What the code contains", "copy": "Copy text", "copied": "Copied",
+    "png.width": "PNG width", "save.png": "Save PNG", "svg.mm": "SVG printed width (mm)", "save.svg": "Save SVG",
+    "browser.note": "In the browser, saved files go to your Downloads folder.",
+    "meta": "<b>Version {version}</b> · {m}×{m} modules · <b>{bytes}</b>{chars} · {mode} mode · level <b>{level}</b>",
+    "meta.chars": " ({chars})",
+    "mode.byte": "byte", "mode.alphanumeric": "alphanumeric", "mode.numeric": "numeric", "mode.kanji": "kanji",
+    "contrast": "{a} on {b} contrast {ratio} · {msg}",
+    "saved.px": "Saved {w} × {w} px → {path}", "saved.mm": "Saved {mm} mm wide → {path}",
+    "start.fail": "Could not start: {msg}", "http": "the app answered {status}",
+  },
+  ar: {
+    "nav.text": "نص أو رابط", "nav.wifi": "شبكة واي فاي", "nav.vcard": "بطاقة اتصال", "nav.email": "بريد إلكتروني",
+    "nav.sms": "رسالة نصية", "nav.tel": "اتصال هاتفي", "nav.geo": "موقع على الخريطة",
+    "foot.note": "يعمل بدون إنترنت. لا يغادر ما تكتبه هذا الجهاز، ولا تمر الرموز عبر أي خادم.",
+    "upd.button": "التحقق من وجود تحديث", "upd.checking": "جارٍ التحقق…",
+    "upd.same": "لديك أحدث إصدار ({v}).", "upd.newer": "يتوفر إصدار أحدث: {v}.",
+    "upd.open": "فتح صفحة الإصدار",
+    "text.sub": "أي نص، أو رابط يفتح عند مسح الرمز.", "text.label": "النص أو الرابط",
+    "text.hint": "ابدأ الروابط بـ <bdi dir=\"ltr\">https://</bdi>. النص الطويل يصنع رمزًا كثيفًا يصعب مسحه.",
+    "wifi.sub": "يوجّه الضيوف الكاميرا إلى الرمز فيتصلون دون كتابة كلمة المرور.",
+    "wifi.ssid": "اسم الشبكة (<bdi dir=\"ltr\">SSID</bdi>)", "wifi.pass": "كلمة المرور", "wifi.sec": "الحماية",
+    "wifi.wep": "WEP (قديم)", "wifi.none": "بدون (شبكة مفتوحة)", "wifi.hidden": "شبكة مخفية (لا تبث اسمها)",
+    "wifi.hint": "كلمة المرور محفوظة في الرمز نصًا عاديًا: يستطيع قراءتها كل من يمسح الرمز أو يصوّره.",
+    "card.h2": "بطاقة واي فاي للطباعة",
+    "card.desc": "مقاس 10 × 14 سم: اسم الشبكة، وكلمة المرور بخط كبير، والرمز. تظهر البطاقة بلغة التطبيق.",
+    "card.svg": "حفظ البطاقة بصيغة SVG", "card.png": "حفظ البطاقة بصيغة PNG", "card.alt": "معاينة بطاقة الواي فاي",
+    "card.saved": "حُفظت (1181 × 1654 بكسل، 300 نقطة في البوصة) في {path}", "card.fail": "تعذّر رسم البطاقة",
+    "vcard.sub": "جهة اتصال بصيغة vCard 3.0 يعرض الهاتف حفظها. الأسماء العربية مدعومة.",
+    "vcard.given": "الاسم الأول", "vcard.family": "اسم العائلة", "vcard.org": "الجهة", "vcard.title": "المسمى الوظيفي",
+    "vcard.phones": "أرقام الهاتف، رقم في كل سطر", "vcard.emails": "عناوين البريد، عنوان في كل سطر",
+    "vcard.url": "الموقع الإلكتروني", "vcard.address": "العنوان", "ph.street": "الشارع", "ph.city": "المدينة",
+    "ph.region": "المنطقة", "ph.postcode": "الرمز البريدي", "ph.country": "الدولة",
+    "email.sub": "يفتح رسالة بريد جديدة فيها العنوان والموضوع والنص.",
+    "email.to": "إلى", "email.subject": "الموضوع", "email.body": "الرسالة", "num": "رقم الهاتف",
+    "sms.sub": "يفتح رسالة نصية إلى رقم، والنص مكتوب فيها.",
+    "tel.sub": "يعرض الاتصال برقم. أضف رمز الدولة.",
+    "geo.sub": "نقطة على الخريطة (رابط <bdi dir=\"ltr\">geo:</bdi>). تفتحها معظم هواتف أندرويد في تطبيق الخرائط، وكثيرًا ما يعرضها آيفون نصًا فقط.",
+    "geo.lat": "خط العرض", "geo.lon": "خط الطول",
+    "geo.hint": "بالدرجات العشرية، مثل <bdi dir=\"ltr\">29.3759</bdi> و<bdi dir=\"ltr\">47.9774</bdi>. الجنوب والغرب بقيم سالبة.",
+    "opt.h2": "الخيارات", "opt.error": "تصحيح الأخطاء", "opt.L": "L · منخفض", "opt.M": "M · متوسط (افتراضي)",
+    "opt.Q": "Q · فوق المتوسط", "opt.H": "H · مرتفع", "opt.border": "الهامش الفارغ (بالوحدات)",
+    "opt.dark": "اللون الداكن", "opt.light": "اللون الفاتح", "opt.reset": "أسود على أبيض",
+    "lvl.L": "يبقى الرمز مقروءًا إذا تلف أو غُطّي نحو 7% منه",
+    "lvl.M": "يبقى الرمز مقروءًا إذا تلف أو غُطّي نحو 15% منه",
+    "lvl.Q": "يبقى الرمز مقروءًا إذا تلف أو غُطّي نحو 25% منه",
+    "lvl.H": "يبقى الرمز مقروءًا إذا تلف أو غُطّي نحو 30% منه",
+    "lvl.line": "{level}: {text}. المستويات الأعلى تصنع رمزًا أكبر وأكثف.",
+    "contains": "محتوى الرمز", "copy": "نسخ النص", "copied": "تم النسخ",
+    "png.width": "عرض PNG", "save.png": "حفظ PNG", "svg.mm": "عرض SVG عند الطباعة (مم)", "save.svg": "حفظ SVG",
+    "browser.note": "في المتصفح تُحفظ الملفات في مجلد التنزيلات.",
+    "meta": "<b>الإصدار {version}</b> · {m}×{m} وحدة · <b>{bytes}</b>{chars} · نمط {mode} · المستوى <b>{level}</b>",
+    "meta.chars": " ({chars})",
+    "mode.byte": "البايت", "mode.alphanumeric": "الحروف والأرقام", "mode.numeric": "الأرقام", "mode.kanji": "كانجي",
+    "contrast": "{a} على {b} · التباين {ratio} · {msg}",
+    "saved.px": "حُفظت بمقاس {w} × {w} بكسل في {path}", "saved.mm": "حُفظت بعرض {mm} مم في {path}",
+    "start.fail": "تعذّر التشغيل: {msg}", "http": "ردّ التطبيق بالرمز {status}",
+  },
+};
+
+// Messages from Python carry a code; Arabic text for each one (English comes from Python).
+const AR_MSG = {
+  field_too_long: "حقل «{field}» طويل جدًا: الحد الأقصى {limit}",
+  phone_bad: "{value} لا يبدو رقم هاتف (أرقام ومسافات و <bdi dir=\"ltr\">+ - ( )</bdi> فقط)",
+  email_bad: "{value} لا يبدو عنوان بريد إلكتروني",
+  text_empty: "اكتب نصًا أو رابطًا",
+  ssid_empty: "اكتب اسم الشبكة (<bdi dir=\"ltr\">SSID</bdi>)",
+  ssid_too_long: "اسم شبكة الواي فاي 32 بايت على الأكثر، والحرف العربي يأخذ بايتين",
+  security_unknown: "نوع حماية غير معروف: {value}",
+  wifi_password_missing: "اكتب كلمة المرور، أو اختر «بدون» لشبكة مفتوحة",
+  wpa_length: "كلمة مرور <bdi dir=\"ltr\">WPA/WPA2/WPA3</bdi> من 8 إلى 63 حرفًا",
+  vcard_name_missing: "اكتب اسمًا لجهة الاتصال",
+  url_spaces: "لا يمكن أن يحتوي الموقع الإلكتروني على مسافات",
+  coord_number: "اكتب {what} رقمًا، مثل <bdi dir=\"ltr\">29.3759</bdi>",
+  coord_range: "يجب أن يكون {what} بين {neg} و{limit}",
+  kind_unknown: "نوع رمز غير معروف",
+  fields_bad: "بيانات غير صالحة",
+  colour_bad: "يجب أن يُكتب {what} بالشكل <bdi dir=\"ltr\">#1a2b3c</bdi>",
+  level_bad: "مستوى تصحيح الأخطاء واحد من L أو M أو Q أو H",
+  border_number: "الهامش الفارغ عدد صحيح من الوحدات",
+  border_range: "الهامش الفارغ بين 0 و20 وحدة",
+  too_long: "المحتوى أطول مما يتسع له رمز QR عند المستوى {level} ({bytes})؛ اختصره أو اختر مستوى أقل",
+  png_size_number: "حجم الصورة عدد من البكسلات",
+  png_size_range: "حجم الصورة بين {min} و{max} بكسل",
+  svg_mm_number: "العرض المطبوع عدد بالمليمتر",
+  svg_mm_range: "العرض المطبوع بين {min} و{max} مم",
+  save_no_path: "اختر مكان حفظ الملف", save_damaged: "بيانات الملف تالفة", save_no_folder: "هذا المجلد غير موجود",
+  save_is_folder: "هذا مجلد؛ اكتب اسم ملف", save_exists: "يوجد ملف بهذا الاسم؛ اختر اسمًا آخر",
+  save_failed: "تعذّر الحفظ: {reason}",
+  update_rate_limited: "تعذّر التحقق: GitHub يحدّ من الطلبات حاليًا، حاول لاحقًا",
+  update_no_release: "تعذّر التحقق: لم يُنشر أي إصدار بعد",
+  update_http: "تعذّر التحقق: ردّ GitHub بالرمز {status}",
+  update_offline: "تعذّر التحقق: لا اتصال بـ GitHub (هل الجهاز غير متصل بالإنترنت؟)",
+  update_bad_reply: "تعذّر التحقق: ردّ غير متوقع من GitHub",
+  url_refused: "لا يُفتح من هنا إلا صفحة إصدارات qrmint على GitHub",
+  www: "قد تُقرأ الروابط التي تبدأ بـ <bdi dir=\"ltr\">www.</bdi> نصًا عاديًا: أضف <bdi dir=\"ltr\">https://</bdi> في أولها",
+  wep_length: "مفتاح WEP عادةً 5 أو 13 حرفًا، أو 10 أو 26 رقمًا ست عشريًا",
+  wep_insecure: "لم يعد WEP آمنًا؛ استخدم WPA2 أو WPA3 إن كان جهاز التوجيه يدعمه",
+  vcard_name_only: "لا رقم هاتف ولا بريد: ستحتوي جهة الاتصال على الاسم فقط",
+  tel_no_country: "بدون رمز الدولة (<bdi dir=\"ltr\">+...</bdi>) لا يعمل الاتصال إلا داخل بلدك",
+  contrast_bad: "التباين ضعيف جدًا: على الأرجح لن تقرأ الهواتف هذا الرمز",
+  contrast_inverted: "فاتح على داكن (معكوس): تقرؤه كاميرات هواتف كثيرة، لكن بعض تطبيقات المسح والقارئات القديمة لا تقرؤه",
+  contrast_low: "تباين منخفض: قد لا يُقرأ في الإضاءة الضعيفة أو بعد الطباعة؛ الداكن على الفاتح أضمن",
+  contrast_ok: "تباين جيد",
+  quiet_tiny: "هامش أقل من وحدتين يمنع الهواتف غالبًا من إيجاد الرمز؛ المعيار 4 وحدات",
+  quiet_small: "الهامش المعياري 4 وحدات؛ الأقل يعمل غالبًا على الشاشات، لكن اترك مساحة حول الرمز عند الطباعة",
+  very_dense: "رمز كثيف جدًا: ستعجز عنه كاميرات الهواتف الرخيصة؛ اختصر النص أو اطبعه كبيرًا",
+  dense: "رمز كثيف: اطبعه بعرض 4 سم على الأقل وجرّبه بهاتف",
+};
+const AR_WORDS = { latitude: "خط العرض", longitude: "خط الطول", dark: "اللون الداكن", light: "اللون الفاتح" };
+const FIELD_KEYS = { text: "text.label", ssid: "wifi.ssid", password: "wifi.pass", given: "vcard.given",
+  family: "vcard.family", org: "vcard.org", title: "vcard.title", phones: "vcard.phones", emails: "vcard.emails",
+  url: "vcard.url", street: "ph.street", city: "ph.city", region: "ph.region", postcode: "ph.postcode",
+  country: "ph.country", to: "email.to", subject: "email.subject", body: "email.body", message: "email.body",
+  number: "num", lat: "geo.lat", lon: "geo.lon" };
+
+// Counts with Arabic plural forms (zero/one/two/few/many/other); Western digits.
+const PLURALS = {
+  en: { bytes: { one: "{n} byte", other: "{n} bytes" }, chars: { one: "{n} character", other: "{n} characters" } },
+  ar: { bytes: { zero: "0 بايت", one: "بايت واحد", two: "بايتان", few: "{n} بايتات", many: "{n} بايتًا", other: "{n} بايت" },
+        chars: { zero: "0 حرف", one: "حرف واحد", two: "حرفان", few: "{n} أحرف", many: "{n} حرفًا", other: "{n} حرف" } },
+};
+const RULES = { en: new Intl.PluralRules("en"), ar: new Intl.PluralRules("ar") };
+function plural(n, what) {
+  const forms = PLURALS[LANG][what];
+  return (forms[RULES[LANG].select(n)] || forms.other).replace("{n}", String(n));
+}
+
+let LANG = "en";
+const t = key => (I18N[LANG][key] ?? I18N.en[key] ?? key);
+// Fill {name} placeholders; values are escaped unless passed through raw().
+const RAW = Symbol("raw");
+const raw = html => ({ [RAW]: html });
+const fmt = (s, p = {}) => s.replace(/\{(\w+)\}/g, (m, k) => k in p ? (p[k] && p[k][RAW] !== undefined ? p[k][RAW] : esc(p[k])) : m);
+
+// A message from Python (error or warning) in the current language, as HTML.
+function msgHTML(code, params, english) {
+  const tpl = LANG === "ar" && AR_MSG[code];
+  if (!tpl) return esc(english);
+  const p = Object.assign({}, params || {});
+  if (code === "field_too_long") { const k = FIELD_KEYS[p.field]; p.field = raw(k ? t(k) : bdi(p.field)); p.limit = plural(Number(p.limit), "chars"); }
+  if (code === "coord_number" || code === "coord_range" || code === "colour_bad") p.what = AR_WORDS[p.what] || p.what;
+  if (code === "coord_range") { p.neg = raw(bdi("-" + p.limit)); p.limit = raw(bdi(p.limit)); }
+  if (code === "too_long") p.bytes = plural(Number(p.bytes), "bytes");
+  for (const k of ["value", "reason"]) if (k in p) p[k] = raw(bdi(p[k]));
+  return fmt(tpl, p);
+}
+const errHTML = e => msgHTML(e.code, e.params, e.message);
+
+function applyLang(lang) {
+  LANG = lang === "ar" ? "ar" : "en";
+  const root = document.documentElement;
+  root.lang = LANG; root.dir = LANG === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); el.setAttribute("aria-label", t(el.dataset.i18nPh)); });
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+  $("saved").textContent = ""; $("card-msg").textContent = "";
+  showUpdate();
+}
+function setLang(lang) { applyLang(lang); remember("lang", LANG); update(); }
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+// -- bridge ----------------------------------------------------------------
+function fail(out) { const e = new Error(out.error); e.code = out.code; e.params = out.params; return e; }
 async function call(name, ...args) {
   let out;
   if (inWindow()) out = await window.pywebview.api.call(name, args);
   else {
     const res = await fetch("/api", { method: "POST", headers: { "Content-Type": "application/json", "X-Qrmint-Token": TOKEN },
                                       body: JSON.stringify({ name, args }) });
-    if (!res.ok) throw new Error(`the app answered ${res.status}`);
+    if (!res.ok) { const e = new Error(fmt(I18N.en.http, { status: res.status })); e.code = "http"; e.params = { status: res.status }; throw e; }
     out = await res.json();
   }
-  if (out.error) throw new Error(out.error);
+  if (out.error) throw fail(out);
   return out.result;
 }
 
 async function saveFile(name, b64) {
   if (inWindow()) {
     const r = await window.pywebview.api.save_file(name, b64);
-    if (r.error) throw new Error(r.error);
+    if (r.error) throw fail(r);
     return r.result;
   }
   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -282,19 +506,19 @@ async function saveFile(name, b64) {
 }
 
 function copyText(text, btn) {
-  const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = t, 1200); };
+  const done = () => { btn.textContent = t("copied"); setTimeout(() => btn.textContent = t("copy"), 1200); };
   if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
   else fallbackCopy(text, done);
 }
 function fallbackCopy(text, done) {
-  const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
-  try { document.execCommand("copy"); done(); } finally { t.remove(); }
+  const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } finally { ta.remove(); }
 }
 
 // -- state -----------------------------------------------------------------
 const remember = (k, v) => { try { localStorage.setItem("qrmint." + k, v); } catch (_) {} };
 const recall = k => { try { return localStorage.getItem("qrmint." + k); } catch (_) { return null; } };
-let kind = "text", LEVELS = {}, current = null;
+let kind = "text", current = null;
 
 function fields() {
   const out = {};
@@ -307,18 +531,19 @@ function options() {
 
 function show(tab) {
   kind = tab;
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("nav button.tab").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === tab));
   remember("tab", tab);
   update();
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll("nav button.tab").forEach(b => b.onclick = () => show(b.dataset.tab));
 
 // -- preview ---------------------------------------------------------------
 let seq = 0;
 async function update() {
   const my = ++seq;
-  $("o-meaning").textContent = LEVELS[$("o-error").value] ? `${$("o-error").value}: ${LEVELS[$("o-error").value]}. Higher levels make a bigger, denser code.` : "";
+  const lv = $("o-error").value;
+  $("o-meaning").innerHTML = fmt(t("lvl.line"), { level: lv, text: t("lvl." + lv) });
   try {
     const r = await call("render", kind, fields(), options());
     if (my !== seq) return;
@@ -327,19 +552,23 @@ async function update() {
     $("qr").classList.remove("dim");
     $("qr").innerHTML = r.svg;
     $("payload").textContent = r.payload;
-    $("meta").innerHTML = `<b>Version ${r.version}</b> · ${r.modules}×${r.modules} modules · <b>${r.bytes}</b> bytes` +
-      (r.bytes !== r.chars ? ` (${r.chars} characters)` : "") + ` · ${esc(r.mode)} mode · level <b>${esc(r.error)}</b>`;
-    $("notes").innerHTML = r.warnings.map(w => `<li>${esc(w)}</li>`).join("");
+    $("meta").innerHTML = fmt(t("meta"), { version: r.version, m: r.modules, bytes: plural(r.bytes, "bytes"),
+      chars: raw(r.bytes !== r.chars ? fmt(t("meta.chars"), { chars: plural(r.chars, "chars") }) : ""),
+      mode: t("mode." + r.mode), level: r.error });
+    $("notes").innerHTML = r.warning_codes.map((w, i) => `<li>${msgHTML(w.code, w.params, r.warnings[i])}</li>`).join("");
     const c = r.contrast;
-    $("o-contrast").innerHTML = `<span class="swatch" style="background:${c.dark}"></span> on <span class="swatch" style="background:${c.light}"></span>
-      contrast ${c.ratio}:1 · <span class="${c.level === "ok" ? "ok" : c.level === "warn" ? "warn" : "bad"}">${esc(c.message)}</span>`;
+    const cls = c.level === "ok" ? "ok" : c.level === "warn" ? "warn" : "bad";
+    $("o-contrast").innerHTML = fmt(t("contrast"), {
+      a: raw(`<span class="swatch" style="background:${esc(c.dark)}"></span>`),
+      b: raw(`<span class="swatch" style="background:${esc(c.light)}"></span>`),
+      ratio: raw(bdi(c.ratio + ":1")), msg: raw(`<span class="${cls}">${msgHTML(c.code, {}, c.message)}</span>`) });
     setButtons(true);
     if (kind === "wifi") cardPreview();
   } catch (e) {
     if (my !== seq) return;
     current = null;
     $("qr").classList.add("dim");
-    $("err").textContent = e.message;
+    $("err").innerHTML = errHTML(e);
     $("notes").innerHTML = "";
     setButtons(false);
     if (kind === "wifi") $("card-preview").innerHTML = "";
@@ -354,56 +583,91 @@ $("o-error").addEventListener("change", () => { saveOptions(); update(); });
 $("o-reset").onclick = () => { $("o-dark").value = "#000000"; $("o-light").value = "#ffffff"; saveOptions(); update(); };
 function saveOptions() { remember("options", JSON.stringify(options())); }
 
-$("copy").onclick = e => { if (current) copyText(current.payload, e.target); };
+$("copy").onclick = e => { if (current) copyText(current.payload, e.currentTarget); };
 
 async function doSave(fn, ...extra) {
   $("saved").textContent = "";
   try {
     const f = await call(fn, kind, fields(), options(), ...extra);
     const where = await saveFile(f.name, f.data);
-    if (where) $("saved").textContent = `Saved ${f.width ? f.width + " × " + f.width + " px " : f.width_mm ? f.width_mm + " mm wide " : ""}→ ${where}`;
-  } catch (e) { $("saved").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    if (where) $("saved").innerHTML = f.width ? fmt(t("saved.px"), { w: f.width, path: raw(bdi(where)) })
+                                             : fmt(t("saved.mm"), { mm: f.width_mm, path: raw(bdi(where)) });
+  } catch (e) { $("saved").innerHTML = `<span class="err">${errHTML(e)}</span>`; }
 }
 $("save-png").onclick = () => doSave("export_png", Number($("png-size").value));
 $("save-svg").onclick = () => doSave("export_svg", Number($("svg-mm").value));
 
-// -- Wi-Fi card ------------------------------------------------------------
-let card = null;
+// -- Wi-Fi card (in the language of the app) -------------------------------
 async function cardPreview() {
   try {
-    card = await call("wifi_card", fields(), options());
-    $("card-preview").innerHTML = `<img alt="Wi-Fi card preview" src="data:image/svg+xml;base64,${card.data}">`;
-  } catch (e) { card = null; $("card-preview").innerHTML = ""; }
+    const card = await call("wifi_card", fields(), options(), LANG);
+    $("card-preview").innerHTML = `<img alt="${esc(t("card.alt"))}" src="data:image/svg+xml;base64,${card.data}">`;
+  } catch (e) { $("card-preview").innerHTML = ""; }
 }
 $("card-svg").onclick = async () => {
   $("card-msg").textContent = "";
   try {
-    const c = await call("wifi_card", fields(), options());
+    const c = await call("wifi_card", fields(), options(), LANG);
     const where = await saveFile(c.name, c.data);
-    if (where) $("card-msg").textContent = "Saved → " + where;
-  } catch (e) { $("card-msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    if (where) $("card-msg").innerHTML = fmt(t("saved.mm"), { mm: 100, path: raw(bdi(where)) });
+  } catch (e) { $("card-msg").innerHTML = `<span class="err">${errHTML(e)}</span>`; }
 };
 $("card-png").onclick = async () => {
-  // The page draws the card, so Arabic network names are shaped by the system's own text engine.
+  // The page draws the card, so Arabic text is shaped by the system's own text engine.
   $("card-msg").textContent = "";
   try {
-    const c = await call("wifi_card", fields(), options());
+    const c = await call("wifi_card", fields(), options(), LANG);
     const img = new Image();
-    await new Promise((ok, fail) => { img.onload = ok; img.onerror = () => fail(new Error("the card could not be drawn")); img.src = "data:image/svg+xml;base64," + c.data; });
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => { const e = new Error(t("card.fail")); no(e); }; img.src = "data:image/svg+xml;base64," + c.data; });
     const cv = document.createElement("canvas"); cv.width = 1181; cv.height = 1654;   // 10 x 14 cm at 300 dpi
     cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
     const b64 = cv.toDataURL("image/png").split(",")[1];
     const where = await saveFile(c.name.replace(/\.svg$/, ".png"), b64);
-    if (where) $("card-msg").textContent = "Saved (1181 × 1654 px, 300 dpi) → " + where;
-  } catch (e) { $("card-msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    if (where) $("card-msg").innerHTML = fmt(t("card.saved"), { path: raw(bdi(where)) });
+  } catch (e) { $("card-msg").innerHTML = `<span class="err">${errHTML(e)}</span>`; }
+};
+
+// -- update check: one request, only when clicked ---------------------------
+let updState = null;   // {state: "checking" | "done" | "error", r, e}
+function showUpdate() {
+  const box = $("upd-msg");
+  if (!updState) { box.innerHTML = ""; return; }
+  if (updState.state === "checking") { box.textContent = t("upd.checking"); return; }
+  if (updState.state === "error") { box.innerHTML = `<span class="warn">${errHTML(updState.e)}</span>`; return; }
+  const r = updState.r;
+  if (!r.newer) { box.innerHTML = `<span class="ok">${fmt(t("upd.same"), { v: raw(bdi(r.current)) })}</span>`; return; }
+  box.innerHTML = `${fmt(t("upd.newer"), { v: raw(bdi(r.latest)) })} <a href="#" id="upd-open">${t("upd.open")}</a>`;
+  $("upd-open").onclick = async ev => {
+    ev.preventDefault();
+    try { await call("open_release", r.url); }
+    catch (e) { updState = { state: "error", e }; showUpdate(); }
+  };
+}
+$("upd").onclick = async () => {
+  $("upd").disabled = true;
+  updState = { state: "checking" }; showUpdate();
+  try { updState = { state: "done", r: await call("check_update") }; }
+  catch (e) { updState = { state: "error", e }; }
+  $("upd").disabled = false;
+  showUpdate();
 };
 
 // -- start -----------------------------------------------------------------
+function firstLang() {
+  const saved = recall("lang");
+  if (saved === "en" || saved === "ar") return saved;
+  return /^ar\b/i.test(navigator.language || "") ? "ar" : "en";
+}
+applyLang(firstLang());
+
 async function start() {
   try {
-    LEVELS = await call("levels");
+    await call("levels");
     const v = await call("versions"); $("ver").textContent = `qrmint ${v.qrmint} · segno ${v.segno}`;
-  } catch (e) { document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="err">Could not start: ${esc(e.message)}</div>`); return; }
+  } catch (e) {
+    document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="err">${fmt(t("start.fail"), { msg: raw(errHTML(e)) })}</div>`);
+    return;
+  }
   if (!inWindow()) $("browser-note").hidden = false;
   try {
     const o = JSON.parse(recall("options") || "null");
