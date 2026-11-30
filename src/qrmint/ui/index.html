@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="qrmint-token" content="__QRMINT_TOKEN__">
+<title>qrmint</title>
+<style>
+  :root { --bg:#f4f4f8; --side:#e9e8f1; --card:#fff; --ink:#1d1b2b; --muted:#6a6880; --line:#dcdbe6;
+          --accent:#4f46e5; --accent-ink:#fff; --good:#15803d; --bad:#c0392b; --warn:#b45309; --chip:#eeedf7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14131c; --side:#0f0e15; --card:#1c1b27; --ink:#e8e7f2; --muted:#9b99b0; --line:#2d2b3c;
+            --accent:#8b85ff; --accent-ink:#11101a; --good:#4ade80; --bad:#f07167; --warn:#f0b35a; --chip:#262435; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex;
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Tahoma, "Geeza Pro", "Noto Sans Arabic", sans-serif; }
+  nav { width: 210px; flex: none; background: var(--side); border-right: 1px solid var(--line);
+        padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  nav .brand { font-size: 22px; font-weight: 700; padding: 0 10px 14px; letter-spacing: -.01em; }
+  nav .brand span { color: var(--accent); }
+  nav button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 9px; display: flex; flex-direction: column; }
+  nav button:hover { background: var(--card); }
+  nav button.on { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); }
+  nav button b { font-weight: 600; font-size: 14px; }
+  nav button small { color: var(--muted); font-size: 12px; }
+  nav .foot { margin-top: auto; padding: 12px 10px 0; color: var(--muted); font-size: 12px; }
+  main { flex: 1; overflow-y: auto; padding: 24px 28px 48px; }
+  .work { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 360px); gap: 18px; align-items: start; max-width: 1060px; }
+  section { display: none; }
+  section.on { display: block; }
+  h1 { font-size: 24px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .sub .ar { display: block; margin-top: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  label.check { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 14px; }
+  label.check input { width: auto; }
+  input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+                            border-radius: 9px; padding: 7px 10px; width: 100%; }
+  input[type=color] { padding: 2px; height: 36px; cursor: pointer; }
+  textarea { resize: vertical; min-height: 90px; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, "Noto Sans Arabic", monospace; font-size: 13px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 120px; }
+  .row > .narrow { flex: 0 0 auto; min-width: 0; }
+  .btn { font: inherit; font-size: 14px; padding: 7px 13px; border-radius: 9px; cursor: pointer; border: 1px solid var(--line);
+         background: var(--card); color: var(--ink); width: auto; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .box { white-space: pre-wrap; word-break: break-all; padding: 9px 11px; border-radius: 10px; background: var(--bg);
+         border: 1px solid var(--line); min-height: 40px; max-height: 160px; overflow-y: auto; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .ok { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+  .err { color: var(--bad); margin-top: 10px; }
+  #qr { background: var(--bg); border-radius: 10px; padding: 10px; display: flex; justify-content: center; min-height: 200px; align-items: center; }
+  #qr svg { width: 100%; max-width: 300px; height: auto; display: block; }
+  #qr.dim svg { opacity: .25; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  ul.notes { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+  ul.notes li { color: var(--warn); }
+  .verdict { font-weight: 600; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; border: 1px solid var(--line); }
+  #card-preview img { width: 100%; max-width: 260px; display: block; margin: 10px auto 0; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+  .sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+  @media (max-width: 960px) { .work { grid-template-columns: 1fr; } aside { max-width: 560px; } }
+  @media (max-width: 720px) { body { flex-direction: column; } nav { width: auto; flex-direction: row; overflow-x: auto; }
+    nav .brand, nav .foot { display: none; } nav button { flex: none; } main { padding: 16px 14px; } }
+</style>
+</head>
+<body>
+<nav id="nav">
+  <div class="brand">qr<span>mint</span></div>
+  <button data-tab="text" class="on"><b>Text or link</b><small>نص أو رابط</small></button>
+  <button data-tab="wifi"><b>Wi-Fi network</b><small>شبكة واي فاي</small></button>
+  <button data-tab="vcard"><b>Contact card</b><small>بطاقة اتصال</small></button>
+  <button data-tab="email"><b>Email</b><small>بريد إلكتروني</small></button>
+  <button data-tab="sms"><b>SMS</b><small>رسالة نصية</small></button>
+  <button data-tab="tel"><b>Phone call</b><small>اتصال هاتفي</small></button>
+  <button data-tab="geo"><b>Location</b><small>موقع على الخريطة</small></button>
+  <div class="foot">Works offline. Nothing you type leaves this computer, and the codes do not go through any server.<br><span id="ver"></span></div>
+</nav>
+
+<main>
+ <div class="work">
+  <div>
+  <!-- TEXT -->
+  <section id="text" class="on">
+    <h1>Text or link</h1>
+    <p class="sub">Any text, or a web address that opens when scanned.<span dir="rtl" class="ar">أي نص أو رابط يفتح عند المسح.</span></p>
+    <div class="card">
+      <label for="t-text">Text or link</label>
+      <textarea id="t-text" data-k="text" dir="auto">https://example.com</textarea>
+      <p class="hint">Links should start with https://. Long text makes a dense code that is harder to scan.</p>
+    </div>
+  </section>
+
+  <!-- WIFI -->
+  <section id="wifi">
+    <h1>Wi-Fi network</h1>
+    <p class="sub">Guests point their camera at the code and join without typing the password.<span dir="rtl" class="ar">الضيوف يمسحون الرمز ويتصلون بدون كتابة كلمة السر.</span></p>
+    <div class="card">
+      <label for="w-ssid">Network name (SSID)</label>
+      <input id="w-ssid" data-k="ssid" dir="auto" value="Home-Network">
+      <div class="row">
+        <div><label for="w-pass">Password</label><input id="w-pass" data-k="password" dir="auto" value="correct-horse-42" autocomplete="off" spellcheck="false"></div>
+        <div class="narrow" style="min-width:150px"><label for="w-sec">Security</label>
+          <select id="w-sec" data-k="security">
+            <option value="WPA">WPA / WPA2 / WPA3</option>
+            <option value="WEP">WEP (old)</option>
+            <option value="nopass">None (open)</option>
+          </select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="w-hidden" data-k="hidden"> Hidden network (it does not broadcast its name)</label>
+      <p class="hint">The password is stored in the code as plain text: anyone who scans or photographs it can read it.</p>
+    </div>
+    <div class="card">
+      <h2>Printable Wi-Fi card · بطاقة للطباعة</h2>
+      <div class="muted" style="font-size:13px">10 × 14 cm: the network name, the password in large text, and the code.</div>
+      <div id="card-preview"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="narrow"><button class="btn primary" id="card-svg">Save card as SVG</button></div>
+        <div class="narrow"><button class="btn" id="card-png">Save card as PNG</button></div>
+      </div>
+      <div id="card-msg" class="hint"></div>
+    </div>
+  </section>
+
+  <!-- VCARD -->
+  <section id="vcard">
+    <h1>Contact card</h1>
+    <p class="sub">A vCard 3.0 contact that phones offer to save. Arabic names work.<span dir="rtl" class="ar">جهة اتصال يحفظها الهاتف مباشرة، والأسماء العربية مدعومة.</span></p>
+    <div class="card">
+      <div class="row">
+        <div><label for="v-given">First name · الاسم</label><input id="v-given" data-k="given" dir="auto" value="محمد"></div>
+        <div><label for="v-family">Family name · العائلة</label><input id="v-family" data-k="family" dir="auto" value="الخطيب"></div>
+      </div>
+      <div class="row">
+        <div><label for="v-org">Organisation</label><input id="v-org" data-k="org" dir="auto" value="Example Co."></div>
+        <div><label for="v-title">Job title</label><input id="v-title" data-k="title" dir="auto"></div>
+      </div>
+      <div class="row">
+        <div><label for="v-phones">Phone numbers, one per line</label><textarea id="v-phones" data-k="phones" dir="ltr" style="min-height:64px">+965 2000 0000</textarea></div>
+        <div><label for="v-emails">Emails, one per line</label><textarea id="v-emails" data-k="emails" dir="ltr" style="min-height:64px">info@example.com</textarea></div>
+      </div>
+      <label for="v-url">Website</label><input id="v-url" data-k="url" dir="ltr" placeholder="https://">
+      <label for="v-street">Address</label><input id="v-street" data-k="street" dir="auto" placeholder="Street">
+      <div class="row">
+        <div><input data-k="city" dir="auto" placeholder="City" aria-label="City" style="margin-top:6px"></div>
+        <div><input data-k="region" dir="auto" placeholder="Region" aria-label="Region" style="margin-top:6px"></div>
+        <div><input data-k="postcode" dir="auto" placeholder="Postcode" aria-label="Postcode" style="margin-top:6px"></div>
+        <div><input data-k="country" dir="auto" placeholder="Country" aria-label="Country" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMAIL -->
+  <section id="email">
+    <h1>Email</h1>
+    <p class="sub">Opens a new email with the address, subject and text filled in.<span dir="rtl" class="ar">يفتح رسالة بريد جاهزة للإرسال.</span></p>
+    <div class="card">
+      <label for="e-to">To</label><input id="e-to" data-k="to" dir="ltr" value="hello@example.com">
+      <label for="e-subject">Subject</label><input id="e-subject" data-k="subject" dir="auto" value="Hello">
+      <label for="e-body">Message</label><textarea id="e-body" data-k="body" dir="auto"></textarea>
+    </div>
+  </section>
+
+  <!-- SMS -->
+  <section id="sms">
+    <h1>SMS</h1>
+    <p class="sub">Opens a text message to a number, with the message typed in.<span dir="rtl" class="ar">يفتح رسالة نصية جاهزة.</span></p>
+    <div class="card">
+      <label for="s-num">Phone number</label><input id="s-num" data-k="number" dir="ltr" value="+965 2000 0000">
+      <label for="s-msg">Message</label><textarea id="s-msg" data-k="message" dir="auto">مرحبا</textarea>
+    </div>
+  </section>
+
+  <!-- TEL -->
+  <section id="tel">
+    <h1>Phone call</h1>
+    <p class="sub">Offers to call a number. Include the country code.<span dir="rtl" class="ar">يعرض الاتصال برقم. أضف رمز الدولة.</span></p>
+    <div class="card">
+      <label for="p-num">Phone number</label><input id="p-num" data-k="number" dir="ltr" value="+965 2000 0000">
+    </div>
+  </section>
+
+  <!-- GEO -->
+  <section id="geo">
+    <h1>Location</h1>
+    <p class="sub">A point on the map (geo: link). Most Android phones open it in a map app; iPhones often show it only as text.<span dir="rtl" class="ar">نقطة على الخريطة.</span></p>
+    <div class="card">
+      <div class="row">
+        <div><label for="g-lat">Latitude</label><input id="g-lat" data-k="lat" dir="ltr" value="29.3759"></div>
+        <div><label for="g-lon">Longitude</label><input id="g-lon" data-k="lon" dir="ltr" value="47.9774"></div>
+      </div>
+      <p class="hint">Decimal degrees, e.g. 29.3759 and 47.9774. South and west are negative.</p>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>Options · الخيارات</h2>
+    <div class="row">
+      <div><label for="o-error">Error correction</label>
+        <select id="o-error"><option value="L">L · low</option><option value="M" selected>M · medium (default)</option><option value="Q">Q · quartile</option><option value="H">H · high</option></select></div>
+      <div class="narrow" style="min-width:120px"><label for="o-border">Quiet zone (modules)</label><input id="o-border" type="number" min="0" max="20" value="4"></div>
+    </div>
+    <p class="hint" id="o-meaning"></p>
+    <div class="row">
+      <div class="narrow"><label for="o-dark">Dark</label><input id="o-dark" type="color" value="#000000" style="width:64px"></div>
+      <div class="narrow"><label for="o-light">Light</label><input id="o-light" type="color" value="#ffffff" style="width:64px"></div>
+      <div class="narrow"><button class="btn" id="o-reset">Black on white</button></div>
+    </div>
+    <div id="o-contrast" class="hint"></div>
+  </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <aside>
+    <div class="card">
+      <div id="qr"></div>
+      <div class="meta" id="meta"></div>
+      <ul class="notes" id="notes"></ul>
+      <div id="err" class="err"></div>
+      <hr class="sep">
+      <label>What the code contains</label>
+      <div class="box mono" id="payload" dir="auto"></div>
+      <div style="margin-top:8px"><button class="btn" id="copy">Copy text</button></div>
+      <hr class="sep">
+      <div class="row">
+        <div><label for="png-size">PNG width</label>
+          <select id="png-size"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div>
+        <div class="narrow"><button class="btn primary" id="save-png">Save PNG</button></div>
+      </div>
+      <div class="row">
+        <div><label for="svg-mm">SVG printed width (mm)</label><input id="svg-mm" type="number" min="10" max="500" value="40"></div>
+        <div class="narrow"><button class="btn" id="save-svg">Save SVG</button></div>
+      </div>
+      <div id="saved" class="hint"></div>
+      <p class="hint" id="browser-note" hidden>In the browser, saved files go to your Downloads folder.</p>
+    </div>
+  </aside>
+ </div>
+</main>
+
+<script>
+const TOKEN = document.querySelector('meta[name="qrmint-token"]').content;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const debounce = (fn, ms = 150) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const inWindow = () => !!(window.pywebview && window.pywebview.api);
+
+async function call(name, ...args) {
+  let out;
+  if (inWindow()) out = await window.pywebview.api.call(name, args);
+  else {
+    const res = await fetch("/api", { method: "POST", headers: { "Content-Type": "application/json", "X-Qrmint-Token": TOKEN },
+                                      body: JSON.stringify({ name, args }) });
+    if (!res.ok) throw new Error(`the app answered ${res.status}`);
+    out = await res.json();
+  }
+  if (out.error) throw new Error(out.error);
+  return out.result;
+}
+
+async function saveFile(name, b64) {
+  if (inWindow()) {
+    const r = await window.pywebview.api.save_file(name, b64);
+    if (r.error) throw new Error(r.error);
+    return r.result;
+  }
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const type = name.endsWith(".svg") ? "image/svg+xml" : "image/png";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return name;
+}
+
+function copyText(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = t, 1200); };
+  if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+  try { document.execCommand("copy"); done(); } finally { t.remove(); }
+}
+
+// -- state -----------------------------------------------------------------
+const remember = (k, v) => { try { localStorage.setItem("qrmint." + k, v); } catch (_) {} };
+const recall = k => { try { return localStorage.getItem("qrmint." + k); } catch (_) { return null; } };
+let kind = "text", LEVELS = {}, current = null;
+
+function fields() {
+  const out = {};
+  $(kind).querySelectorAll("[data-k]").forEach(el => { out[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; });
+  return out;
+}
+function options() {
+  return { error: $("o-error").value, border: Number($("o-border").value || 0), dark: $("o-dark").value, light: $("o-light").value };
+}
+
+function show(tab) {
+  kind = tab;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === tab));
+  remember("tab", tab);
+  update();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.tab));
+
+// -- preview ---------------------------------------------------------------
+let seq = 0;
+async function update() {
+  const my = ++seq;
+  $("o-meaning").textContent = LEVELS[$("o-error").value] ? `${$("o-error").value}: ${LEVELS[$("o-error").value]}. Higher levels make a bigger, denser code.` : "";
+  try {
+    const r = await call("render", kind, fields(), options());
+    if (my !== seq) return;
+    current = r;
+    $("err").textContent = "";
+    $("qr").classList.remove("dim");
+    $("qr").innerHTML = r.svg;
+    $("payload").textContent = r.payload;
+    $("meta").innerHTML = `<b>Version ${r.version}</b> · ${r.modules}×${r.modules} modules · <b>${r.bytes}</b> bytes` +
+      (r.bytes !== r.chars ? ` (${r.chars} characters)` : "") + ` · ${esc(r.mode)} mode · level <b>${esc(r.error)}</b>`;
+    $("notes").innerHTML = r.warnings.map(w => `<li>${esc(w)}</li>`).join("");
+    const c = r.contrast;
+    $("o-contrast").innerHTML = `<span class="swatch" style="background:${c.dark}"></span> on <span class="swatch" style="background:${c.light}"></span>
+      contrast ${c.ratio}:1 · <span class="${c.level === "ok" ? "ok" : c.level === "warn" ? "warn" : "bad"}">${esc(c.message)}</span>`;
+    setButtons(true);
+    if (kind === "wifi") cardPreview();
+  } catch (e) {
+    if (my !== seq) return;
+    current = null;
+    $("qr").classList.add("dim");
+    $("err").textContent = e.message;
+    $("notes").innerHTML = "";
+    setButtons(false);
+    if (kind === "wifi") $("card-preview").innerHTML = "";
+  }
+}
+const updateSoon = debounce(update);
+function setButtons(on) { ["copy", "save-png", "save-svg", "card-svg", "card-png"].forEach(id => $(id).disabled = !on); }
+
+document.querySelectorAll("[data-k]").forEach(el => el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", updateSoon));
+["o-error", "o-border", "o-dark", "o-light"].forEach(id => $(id).addEventListener("input", () => { saveOptions(); updateSoon(); }));
+$("o-error").addEventListener("change", () => { saveOptions(); update(); });
+$("o-reset").onclick = () => { $("o-dark").value = "#000000"; $("o-light").value = "#ffffff"; saveOptions(); update(); };
+function saveOptions() { remember("options", JSON.stringify(options())); }
+
+$("copy").onclick = e => { if (current) copyText(current.payload, e.target); };
+
+async function doSave(fn, ...extra) {
+  $("saved").textContent = "";
+  try {
+    const f = await call(fn, kind, fields(), options(), ...extra);
+    const where = await saveFile(f.name, f.data);
+    if (where) $("saved").textContent = `Saved ${f.width ? f.width + " × " + f.width + " px " : f.width_mm ? f.width_mm + " mm wide " : ""}→ ${where}`;
+  } catch (e) { $("saved").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+$("save-png").onclick = () => doSave("export_png", Number($("png-size").value));
+$("save-svg").onclick = () => doSave("export_svg", Number($("svg-mm").value));
+
+// -- Wi-Fi card ------------------------------------------------------------
+let card = null;
+async function cardPreview() {
+  try {
+    card = await call("wifi_card", fields(), options());
+    $("card-preview").innerHTML = `<img alt="Wi-Fi card preview" src="data:image/svg+xml;base64,${card.data}">`;
+  } catch (e) { card = null; $("card-preview").innerHTML = ""; }
+}
+$("card-svg").onclick = async () => {
+  $("card-msg").textContent = "";
+  try {
+    const c = await call("wifi_card", fields(), options());
+    const where = await saveFile(c.name, c.data);
+    if (where) $("card-msg").textContent = "Saved → " + where;
+  } catch (e) { $("card-msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$("card-png").onclick = async () => {
+  // The page draws the card, so Arabic network names are shaped by the system's own text engine.
+  $("card-msg").textContent = "";
+  try {
+    const c = await call("wifi_card", fields(), options());
+    const img = new Image();
+    await new Promise((ok, fail) => { img.onload = ok; img.onerror = () => fail(new Error("the card could not be drawn")); img.src = "data:image/svg+xml;base64," + c.data; });
+    const cv = document.createElement("canvas"); cv.width = 1181; cv.height = 1654;   // 10 x 14 cm at 300 dpi
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const b64 = cv.toDataURL("image/png").split(",")[1];
+    const where = await saveFile(c.name.replace(/\.svg$/, ".png"), b64);
+    if (where) $("card-msg").textContent = "Saved (1181 × 1654 px, 300 dpi) → " + where;
+  } catch (e) { $("card-msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+
+// -- start -----------------------------------------------------------------
+async function start() {
+  try {
+    LEVELS = await call("levels");
+    const v = await call("versions"); $("ver").textContent = `qrmint ${v.qrmint} · segno ${v.segno}`;
+  } catch (e) { document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="err">Could not start: ${esc(e.message)}</div>`); return; }
+  if (!inWindow()) $("browser-note").hidden = false;
+  try {
+    const o = JSON.parse(recall("options") || "null");
+    if (o) { $("o-error").value = o.error || "M"; $("o-border").value = o.border ?? 4; $("o-dark").value = o.dark || "#000000"; $("o-light").value = o.light || "#ffffff"; }
+  } catch (_) {}
+  const tab = recall("tab");
+  show(tab && $(tab) && $(tab).tagName === "SECTION" ? tab : "text");
+}
+if (TOKEN && !TOKEN.startsWith("__")) start();
+else if (inWindow()) start();
+else window.addEventListener("pywebviewready", start);
+</script>
+</body>
+</html>
