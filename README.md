@@ -111,9 +111,21 @@ the finished images with a QR reader.
 
 ## Privacy
 
+This program will not transfer any information to other networked systems
+unless specifically requested by the user or the person installing or
+operating it.
+
 qrmint makes no network connections. What you type stays in memory, and
 files are saved only where you choose. The QR codes are drawn on your
 computer by [segno](https://github.com/heuer/segno) (BSD licence).
+
+## Uninstall
+
+qrmint is not installed into the system and changes no system settings.
+
+- **Windows:** delete `qrmint-windows.exe`.
+- **macOS:** drag `qrmint.app` from Applications to the Trash.
+- **From source:** `pip uninstall qrmint`.
 
 ## License
 
